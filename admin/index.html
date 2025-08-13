@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Админка | MyShop</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      padding: 20px;
+    }
+    h2 {
+      margin-top: 0;
+    }
+    input, textarea, button {
+      width: 100%;
+      max-width: 300px;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .product-card {
+      background: white;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      max-width: 300px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      animation: fadeIn 0.4s ease;
+    }
+    .product-card img {
+      max-width: 100%;
+      border-radius: 6px;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    .error {
+      border-color: red;
+    }
+  </style>
+</head>
+<body>
+  <h2>Добавить товар</h2>
+  <input type="text" id="name" placeholder="Название товара"><br>
+  <input type="number" id="price" placeholder="Цена" min="1"><br>
+  <input type="file" id="image" accept="image/*"><br>
+  <textarea id="description" placeholder="Описание товара"></textarea><br>
+  <button onclick="addProduct()">Добавить товар</button>
+
+  <h2>Текущие товары</h2>
+  <div id="product-list"></div>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem("products") || "[]");
+
+    function saveProducts() {
+      localStorage.setItem("products", JSON.stringify(products));
+    }
+
+    function renderProducts() {
+      const list = document.getElementById("product-list");
+      list.innerHTML = products.length === 0
+        ? "<p>Нет товаров</p>"
+        : products.map((p, i) => `
+          <div class="product-card">
+            <img src="${p.image}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p>${p.description}</p>
+            <p><strong>Цена:</strong> ${p.price} ₽</p>
+            <button onclick="deleteProduct(${i})" style="background:#e74c3c">Удалить</button>
+          </div>
+        `).join("");
+    }
+
+    function addProduct() {
+      const nameEl = document.getElementById("name");
+      const priceEl = document.getElementById("price");
+      const descEl = document.getElementById("description");
+      const imageFile = document.getElementById("image").files[0];
+
+      let valid = true;
+
+      [nameEl, priceEl, descEl].forEach(el => el.classList.remove("error"));
+
+      if (!nameEl.value.trim()) { nameEl.classList.add("error"); valid = false; }
+      if (!priceEl.value.trim() || priceEl.value <= 0) { priceEl.classList.add("error"); valid = false; }
+      if (!descEl.value.trim()) { descEl.classList.add("error"); valid = false; }
+      if (!imageFile) { alert("Выберите изображение"); valid = false; }
+
+      if (!valid) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        products.push({
+          name: nameEl.value.trim(),
+          price: parseFloat(priceEl.value),
+          description: descEl.value.trim(),
+          image: e.target.result
+        });
+        saveProducts();
+        renderProducts();
+        nameEl.value = priceEl.value = descEl.value = "";
+        document.getElementById("image").value = "";
+      };
+      reader.readAsDataURL(imageFile);
+    }
+
+    function deleteProduct(index) {
+      if (confirm("Удалить этот товар?")) {
+        products.splice(index, 1);
+        saveProducts();
+        renderProducts();
+      }
+    }
+
+    window.onload = renderProducts;
+  </script>
+</body>
+</html>

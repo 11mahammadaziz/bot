@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Каталог | MyShop</title>
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- AOS Animation -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+  <!-- CSS -->
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .glassmorphism {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .product-card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .product-card h3 {
+      margin: 10px 0 5px;
+    }
+    .price {
+      color: green;
+      font-weight: bold;
+    }
+    .view-btn {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border: none;
+      background: #3498db;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .view-btn:hover {
+      background: #2980b9;
+    }
+  </style>
+</head>
+<body>
+   <!-- Header -->
+  <header class="header glassmorphism" data-aos="fade-down">
+    <div class="container">
+      <div class="logo">MyShop</div>
+      <nav class="navbar">
+        <ul class="nav-links">
+          <li><a href="../index.html">Главная</a></li>
+          <li><a href="./catalog.html">Каталог</a></li>
+          <li><a href="../cart.html">Корзина</a></li>
+          <li><a href="../contact.html">Контакты</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="catalog-page" data-aos="fade-up">
+    <div class="container">
+      <h1 class="section-title">Каталог товаров</h1>
+      <div class="product-grid" id="product-list"></div>
+    </div>
+  </main>
+
+  <!-- AOS -->
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+
+  <!-- JS -->
+  <script>
+    AOS.init();
+
+    // Пример стартовых товаров, если localStorage пуст
+    if (!localStorage.getItem("products")) {
+      const sampleProducts = [
+        {
+          id: 1,
+          name: "Смартфон XYZ",
+          description: "Snapdragon 8 Gen 2, 256 ГБ, Камера 48 МП",
+          price: 15000,
+          image: "images/products/item1.jpg",
+          category: "electronics"
+        },
+        {
+          id: 2,
+          name: "Ноутбук UltraBook",
+          description: "Intel i7, 16 ГБ ОЗУ, 512 ГБ SSD",
+          price: 45000,
+          image: "images/products/item2.jpg",
+          category: "electronics"
+        }
+      ];
+      localStorage.setItem("products", JSON.stringify(sampleProducts));
+    }
+
+    function renderProducts() {
+      const container = document.getElementById("product-list");
+      let products = JSON.parse(localStorage.getItem("products") || "[]");
+
+      container.innerHTML = '';
+      if (products.length === 0) {
+        container.innerHTML = '<p style="padding: 20px; font-size: 18px;">Товары не найдены.</p>';
+        return;
+      }
+
+      let updated = false;
+
+      products.forEach(product => {
+        if (!product.id) {
+          product.id = Date.now() + Math.floor(Math.random() * 1000);
+          updated = true;
+        }
+
+        const card = document.createElement("div");
+        card.className = "product-card glassmorphism";
+        card.dataset.category = product.category || "";
+
+        card.innerHTML = `
+          <img src="${product.image}" alt="${product.name}">
+          <h3>${product.name}</h3>
+          <p>${product.description || ''}</p>
+          <p class="price">${product.price.toLocaleString()} сом</p>
+          <a href="product-view.html?id=${product.id}">
+            <button class="view-btn">Посмотреть</button>
+          </a>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (updated) {
+        localStorage.setItem("products", JSON.stringify(products));
+      }
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>

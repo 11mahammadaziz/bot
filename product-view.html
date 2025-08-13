@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Детали товара | MyShop</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f4f4f4;
+      padding: 40px;
+    }
+
+    .product-page {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .product-page img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .product-page h2 {
+      margin: 20px 0 10px;
+      font-size: 24px;
+    }
+
+    .product-page p {
+      margin: 8px 0;
+      font-size: 16px;
+    }
+
+    .btn-back {
+      margin-top: 20px;
+      display: inline-block;
+      background-color: #007bff;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+
+    .btn-back:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="product-page" id="product-detail">
+    <!-- Здесь будет товар -->
+  </div>
+
+  <script>
+    function getProductById(id) {
+      const products = JSON.parse(localStorage.getItem("products") || "[]");
+      return products.find(p => String(p.id) === String(id));
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get('id');
+    const container = document.getElementById("product-detail");
+
+    if (!productId) {
+      container.innerHTML = "<p>⚠️ ID товара не передан.</p>";
+    } else {
+      const product = getProductById(productId);
+
+      if (!product) {
+        container.innerHTML = "<p>❌ Товар не найден.</p>";
+      } else {
+        container.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" />
+          <h2>${product.name}</h2>
+          <p><strong>Цена:</strong> ${product.price} ₽</p>
+          <p>${product.description}</p>
+          <a class="btn-back" href="index.html">← Назад в гланое</a>
+          <a class="btn-back" href="catalog.html">← Назад в каталог</a>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
